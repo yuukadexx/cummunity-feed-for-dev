@@ -1,0 +1,53 @@
+@font-face { font-family: "Inter"; src: url("../assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --ease: 170ms cubic-bezier(.2, .6, .3, 1);
+  --sidebar: 240px;
+  --topbar: 64px;
+  --wrap: 1180px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --control: 38px;
+  --control-sm: 32px;
+  --control-lg: 44px;
+  --tabbar: 60px;
+}
+
+/* Dark (default): neutral graphite, one accent. */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0D0F10; --bg-2: #111415; --surface: #161A1B; --elevated: #1C2122; --border: #272D2F;
+  --text: #EEF1F0; --text-2: #A0AAA8; --muted: #6D7775;
+  --accent: #2DD4BF; --accent-hover: #5EE3D1; --on-accent: #042522; --accent-text: #52DEC9;
+  --accent-soft: rgba(45, 212, 191, .12);
+  --accent-fill: var(--accent);
+  --success: #4CC38A; --warning: #E5B454; --danger: #E5727A;
+  --success-text: #65D19E; --warning-text: #E5B454; --danger-text: #EF8B91;
+  --shadow: 0 10px 28px rgba(0, 0, 0, .35);
+  --lane-2: #8AA8FF; --lane-3: #E5B454;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F7F8F7; --bg-2: #EFF2F1; --surface: #FFFFFF; --elevated: #FFFFFF; --border: #E2E7E5;
+  --text: #121917; --text-2: #52605C; --muted: #8B9693;
+  --accent: #0F766E; --accent-hover: #0B5F59; --on-accent: #FFFFFF; --accent-text: #0F6E67;
+  --accent-soft: rgba(15, 118, 110, .09);
+  --accent-fill: var(--accent);
+  --success: #1E7F55; --warning: #A87520; --danger: #CC444F;
+  --success-text: #1B6E4A; --warning-text: #764C05; --danger-text: #B4323D;
+  --shadow: 0 10px 28px rgba(18, 25, 23, .12);
+  --lane-2: #3B5BDB; --lane-3: #A87520;
+}
+
+/* Selectable accents (Settings > Appearance). */
+:root[data-accent="blue"] { --accent: #60A5FA; --accent-hover: #8CBEFB; --on-accent: #071A33; --accent-text: #7DB7FB; --accent-soft: rgba(96, 165, 250, .13); --lane-2: #4CC38A; }
+:root[data-theme="light"][data-accent="blue"] { --accent: #1D4ED8; --accent-hover: #1A43BA; --on-accent: #FFFFFF; --accent-text: #1D4ED8; --accent-soft: rgba(29, 78, 216, .08); --lane-2: #1E7F55; }
+:root[data-accent="orange"] { --accent: #FB923C; --accent-hover: #FDAA66; --on-accent: #2A1202; --accent-text: #FBA65F; --accent-soft: rgba(251, 146, 60, .13); }
+:root[data-theme="light"][data-accent="orange"] { --accent: #B4490C; --accent-hover: #973C08; --on-accent: #FFFFFF; --accent-text: #A8430A; --accent-soft: rgba(180, 73, 12, .09); }
+:root[data-accent="mono"] { --accent: #EEF1F0; --accent-hover: #FFFFFF; --on-accent: #0D0F10; --accent-text: #EEF1F0; --accent-soft: rgba(238, 241, 240, .09); }
+:root[data-theme="light"][data-accent="mono"] { --accent: #121917; --accent-hover: #2C3532; --on-accent: #FFFFFF; --accent-text: #121917; --accent-soft: rgba(18, 25, 23, .07); }

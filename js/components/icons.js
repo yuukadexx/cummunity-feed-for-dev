@@ -1,0 +1,47 @@
+import { s } from './dom.js';
+
+const P = {
+  home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+  feed: 'M4 5h16M4 12h16M4 19h10',
+  chat: 'M21 11.5a8.4 8.4 0 0 1-12 7.600L3 21l1.900-6A8.500 8.500 0 1 1 21 11.500z',
+  folder: 'M3 6a1 1 0 0 1 1-1h5l2 2.500h9a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z',
+  users: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zm-6.500 9c.5-3.500 3-5.500 6.500-5.500s6 2 6.500 5.500M16 4.500a3.500 3.500 0 0 1 0 6.500M17.500 14.800c2.300.6 3.700 2.500 4 5.200',
+  link: 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1',
+  calendar: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
+  bell: 'M6 9a6 6 0 0 1 12 0c0 6 2 7.500 2 7.500H4S6 15 6 9zM10 20.500a2.200 2.200 0 0 0 4 0',
+  user: 'M12 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c.7-4 4-6 8-6s7.300 2 8 6',
+  settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 4.500v5M8 14.500v5',
+  shield: 'M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.500 20.500 16 16',
+  plus: 'M12 5v14M5 12h14',
+  heart: 'M12 20s-8-4.800-8-10.800A4.300 4.300 0 0 1 12 6.500a4.300 4.300 0 0 1 8 2.700C20 15.200 12 20 12 20z',
+  comment: 'M4 5h16v11H10l-5 4v-4H4z',
+  bookmark: 'M6 4h12v17l-6-4.500L6 21z',
+  share: 'M12 15V4M7.500 8 12 3.500 16.500 8M5 13v7h14v-7',
+  up: 'M12 19V5M6 11l6-6 6 6',
+  check: 'M4.500 12.500 10 18 19.500 6.500',
+  x: 'M6 6l12 12M18 6 6 18',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M19.100 4.900l-1.400 1.400M6.300 17.700l-1.400 1.400',
+  moon: 'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z',
+  monitor: 'M3 5h18v11H3zM9 20h6M12 16v4',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  code: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
+  mail: 'M3 6h18v13H3zM3 7l9 7 9-7',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  left: 'M15 5l-7 7 7 7',
+  right: 'M9 5l7 7-7 7',
+  flag: 'M5 21V4h11l-1.500 4L16 12H5',
+  logout: 'M10 4H4v16h6M15 8l4 4-4 4M19 12H9',
+  image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
+};
+
+export const icon = (name, size = 18) => s('svg', { viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', 'stroke-width': name === 'more' ? 2.8 : 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: 'icon' }, s('path', { d: P[name] || P.code }));
+
+export const logo = (size = 28) => s('svg', { viewBox: '0 0 32 32', width: size, height: size, 'aria-hidden': 'true' },
+  s('rect', { width: 32, height: 32, rx: 8, fill: 'var(--accent)' }),
+  s('path', { d: 'M11 9v14M11 20c0-6 10-4 10-10', fill: 'none', stroke: 'var(--on-accent)', 'stroke-width': 2.4, 'stroke-linecap': 'round' }),
+  [[11, 9], [11, 23], [21, 10]].map(([cx, cy]) => s('circle', { cx, cy, r: 3, fill: 'var(--on-accent)' })));
