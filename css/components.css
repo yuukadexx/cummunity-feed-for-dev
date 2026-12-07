@@ -177,3 +177,58 @@ body.has-sticky-actions .fab { bottom: 88px; }
 .link-btn:hover { color: var(--accent-text); }
 .replies-thread { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; padding-left: 14px; border-left: 2px solid var(--border); }
 .replies-thread:empty { display: none; }
+
+/* Notification bell */
+.bell-count { position: absolute; top: 2px; right: 1px; min-width: 18px; padding: 0 5px; border-radius: 99px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; pointer-events: none; }
+.bell-count[hidden] { display: none; }
+.side-link .count[hidden] { display: none; }
+.bell-wrap { position: relative; }
+.bell-panel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; width: min(380px, calc(100vw - 24px)); max-height: min(70vh, 560px); overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--elevated); box-shadow: var(--shadow); }
+.bell-panel[hidden] { display: none; }
+.bell-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.bell-head h2 { font-size: 15px; }
+.bell-list > li { display: flex; align-items: center; border-bottom: 1px solid var(--border); }
+.bell-list > li.is-unread { background: var(--accent-soft); }
+.bell-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1; min-width: 0; padding: 10px 14px; text-align: left; }
+.bell-item:hover { background: var(--bg-2); }
+.bell-cat { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--accent-text); }
+.bell-empty { padding: 24px 14px; text-align: center; }
+.bell-all { display: block; width: 100%; min-height: 42px; text-align: center; }
+@media (max-width: 520px) { .bell-wrap { position: static; } .bell-panel { top: calc(var(--topbar) + 4px); right: 12px; left: 12px; width: auto; } }
+
+/* Service catalogue */
+.catalog { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.catalog-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; align-items: center; }
+.catalog-filters .search { grid-column: 1 / -1; }
+.svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 14px; }
+.svc { display: flex; flex-direction: column; gap: 9px; height: 100%; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); min-width: 0; }
+.svc h3 { font-size: 16px; line-height: 1.35; }
+.svc-top { display: flex; flex-wrap: wrap; gap: 6px; }
+.svc-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.svc-foot { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); }
+.svc .price, .price-lg { font-weight: 700; font-size: 18px; }
+.order-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.order-summary { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.order-total { font-size: 22px; font-weight: 700; }
+.facts > div { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.facts dt { min-width: 120px; color: var(--text-2); font-size: 13px; }
+.timeline { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.timeline > li { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 2px solid var(--border); }
+.own-services { margin-bottom: 16px; }
+.own-services summary { cursor: pointer; font-weight: 600; }
+.svc { position: relative; transition: border-color var(--ease), box-shadow var(--ease); }
+.svc:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.svc:hover h3 a { color: var(--accent-text); }
+.svc .byline a, .svc .order-actions { position: relative; z-index: 1; }
+.catalog-filters > .btn { justify-self: start; }
+
+/* Invoice */
+.invoice { display: flex; flex-direction: column; gap: 14px; }
+.invoice-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.invoice-lines .invoice-total { font-weight: 700; font-size: 1.1em; border-bottom: 0; }
+@media print {
+  .site-header, .site-footer, .tabbar, .fab, .topbar, .sidebar, .no-print, .skip-link, .toast-stack { display: none !important; }
+  body { background: #fff; color: #000; }
+  .invoice { border: 1px solid #999; box-shadow: none; }
+}
+.invoice-head .logo { display: block; margin-bottom: 8px; }

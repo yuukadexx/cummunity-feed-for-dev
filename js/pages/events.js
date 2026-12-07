@@ -3,7 +3,7 @@ import { h, fill } from '../components/dom.js';
 import * as ui from '../components/ui.js';
 import { pageHead, backLink, eventRow, personLink, displayPerson, catLabel, catOptions } from '../components/domain.js';
 import { t, tx, num, dateTime, date } from '../i18n.js';
-import { db, save, byId, currentUser, newId, notify, toggle, logAdmin } from '../state.js';
+import { db, save, byId, currentUser, newId, notify, unnotify, toggle, logAdmin } from '../state.js';
 
 const filters = { tab: 'upcoming', category: '' };
 export const isPast = (e) => e.end < new Date().toISOString();
@@ -82,7 +82,7 @@ export function eventDetail({ id }) {
           past ? h('p', { class: 'sub small' }, t('event.ended'))
             : joined ? [ui.badge(t('event.registered'), 'success'), ui.button(t('event.cancel'), { onClick: () => { toggle(e.participants, me.id); ui.toast(t('toast.cancelled')); draw(); } })]
               : full ? h('p', { class: 'sub small' }, t('event.full'))
-                : ui.button(t('event.register'), { variant: 'primary', onClick: () => { toggle(e.participants, me.id); notify(e.organizerId, 'events', 'notif.register', `/app/events/${e.id}`); ui.toast(t('toast.registered')); draw(); } }),
+                : ui.button(t('event.register'), { variant: 'primary', onClick: () => { const on = toggle(e.participants, me.id); if (on) notify(e.organizerId, 'events', 'notif.register', `/app/events/${e.id}`); else unnotify(e.organizerId, 'notif.register', `/app/events/${e.id}`); ui.toast(t('toast.registered')); draw(); } }),
           h('p', { class: 'meta' }, t('event.demoNote')))));
   }
   draw();

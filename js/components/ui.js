@@ -130,7 +130,7 @@ export function dropdown(trigger, items, label) {
   fill(menu, items.filter(Boolean).map((it) => h('button', {
     type: 'button', class: `menu-item${it.danger ? ' is-danger' : ''}${it.active ? ' is-active' : ''}`, 'aria-pressed': it.active === undefined ? null : String(it.active),
     onclick: () => { toggle(false); btn.focus(); it.onClick(); },
-  }, it.iconName && icon(it.iconName, 16), h('span', null, it.label), it.active && icon('check', 14))));
+  }, it.flag, it.iconName && icon(it.iconName, 16), h('span', null, it.label), it.active && icon('check', 14))));
   btn.addEventListener('click', () => { toggle(menu.hidden); if (!menu.hidden) menu.querySelector('button')?.focus(); });
   wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { toggle(false); btn.focus(); } });
   wrap.addEventListener('focusout', (e) => { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) toggle(false); });

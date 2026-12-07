@@ -71,7 +71,6 @@
   .toolbar .select { flex: 1 1 140px; }
   .dev { gap: 12px; }
   .dev > .avatar { --size: 40px !important; }
-  .profile-cover { height: 104px; }
   .profile-id { padding-inline: 0; }
   .profile-id > .avatar { width: 88px; height: 88px; margin-left: 12px; }
   .profile-id .grow { flex-basis: 100%; }
@@ -150,3 +149,11 @@
 .sheet-list > button:hover { background: var(--accent-soft); }
 .sheet > .modal-box .sheet-foot { display: flex; gap: 8px; }
 .sheet-foot .btn { flex: 1; }
+
+/* Request rows: keep the title readable, badges drop under it */
+@media (max-width: 640px) {
+  .request-row { flex-wrap: wrap; gap: 6px 12px; }
+  .request-row > .grow { flex: 1 1 0; min-width: 0; }
+  .request-row > .order-badges { flex: 0 0 100%; padding-left: 32px; flex-wrap: wrap; }
+  .request-row .meta-row { column-gap: 10px; }
+}

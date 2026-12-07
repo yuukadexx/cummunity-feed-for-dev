@@ -1,4 +1,5 @@
 // Entry point: routes, access rules and the page frame.
+import { invoice, payments } from './pages/invoice.js';
 import { fill, h } from './components/dom.js';
 import * as ui from './components/ui.js';
 import { publicShell, appShell } from './components/shell.js';
@@ -11,6 +12,12 @@ import * as projects from './pages/projects.js';
 import * as devs from './pages/developers.js';
 import * as services from './pages/services.js';
 import * as requests from './pages/requests.js';
+import { chatList, chatRoom } from './pages/chats.js';
+import { verifyEmail } from './pages/verify.js';
+import { walletPage, adminWithdrawals } from './pages/wallet.js';
+import { isVerified } from './verify.js';
+import { settle } from './orders.js';
+import { settleNegotiations } from './negotiation.js';
 import { updateFab } from './components/fab.js';
 import { updateTabbar } from './components/tabbar.js';
 import { overview } from './pages/overview.js';
@@ -31,10 +38,17 @@ page('/about', site.about, 'nav.about');
 page('/login', site.login, 'nav.login');
 page('/register', site.register, 'nav.register');
 page('/join', site.register, 'nav.register');
+page('/verify', verifyEmail, 'verify.title', { signedIn: true });
 const client = (path, handler, title) => page(path, handler, title, { area: 'client' });
-client('/client', requests.clientHome, 'client.myRequests');
+client('/client', requests.clientHome, 'client.homeTitle');
+client('/client/requests', requests.clientRequests, 'client.myRequests');
+client('/client/notifications', notifications, 'nav.notifications');
 client('/client/new', requests.newRequest, 'request.cta');
 client('/client/requests/:id', requests.requestDetail, 'client.myRequests');
+client('/client/chats', chatList, 'chat.archiveTitle');
+client('/client/payments', payments, 'payments.title');
+page('/invoice/:id', invoice, 'invoice.title', { signedIn: true });
+client('/client/chats/:id', chatRoom, 'chat.archiveTitle');
 client('/client/settings', requests.clientSettings, 'nav.settings');
 page('/projects', projects.gallery, 'nav.projects');
 page('/projects/:id', projects.projectDetail, 'nav.projects');
@@ -58,6 +72,9 @@ member('/app/events', events.events, 'nav.events');
 member('/app/events/:id', events.eventDetail, 'nav.events');
 member('/app/inquiries', requests.inbox, 'nav.inquiries');
 member('/app/inquiries/:id', requests.requestDetail, 'nav.inquiries');
+member('/app/chats', chatList, 'chat.archiveTitle');
+member('/app/chats/:id', chatRoom, 'chat.archiveTitle');
+member('/app/wallet', walletPage, 'nav.wallet');
 member('/app/notifications', notifications, 'nav.notifications');
 member('/app/profile', account.myProfile, 'nav.profile');
 member('/app/settings', account.settings, 'nav.settings');
@@ -66,6 +83,7 @@ adminOnly('/admin', admin.adminOverview, 'admin.overview');
 adminOnly('/admin/members', admin.adminMembers, 'admin.members');
 adminOnly('/admin/requests', requests.adminRequests, 'admin.requests');
 adminOnly('/admin/requests/:id', requests.requestDetail, 'admin.requests');
+adminOnly('/admin/withdrawals', adminWithdrawals, 'admin.withdrawals');
 adminOnly('/admin/content', admin.adminContent, 'admin.content');
 adminOnly('/admin/reports', admin.adminReports, 'admin.reports');
 adminOnly('/admin/announcements', admin.adminAnnouncements, 'admin.announcements');
@@ -76,9 +94,14 @@ const root = document.getElementById('app');
 
 function render(current, changed) {
   const { handler, params, query, path, options } = current;
+  settle();
+  settleNegotiations();
   const area = options.area;
 
   if (area && !currentUser()) { navigate(`/login?next=${encodeURIComponent(path)}`); return; }
+  if (options.signedIn && !currentUser()) { navigate('/login'); return; }
+  // Member, client and admin areas need a verified email.
+  if (area && !isVerified()) { navigate(`/verify?next=${encodeURIComponent(path)}`); return; }
   // Each role stays in its own area.
   if (area === 'client' && !isClient()) { navigate('/app'); return; }
   if ((area === 'app' || area === 'admin') && isClient()) { navigate('/client'); return; }

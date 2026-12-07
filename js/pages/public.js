@@ -3,6 +3,7 @@ import { h, s } from '../components/dom.js';
 import * as ui from '../components/ui.js';
 import { projectTile, section, pageHead, displayPerson, catLabel, availability, askDeveloper } from '../components/domain.js';
 import { t, tx, ago, num } from '../i18n.js';
+import { isVerified } from '../verify.js';
 import { db, save, publishedProjects, publicMembers, currentUser, currentStaff, isClient, homePath, signIn, newAccount, member } from '../state.js';
 import { navigate } from '../router.js';
 
@@ -49,7 +50,11 @@ function activityGraph() {
       h('span', { class: 'graph-text' }, h('span', { class: 'clamp-2' }, it.text), h('span', { class: 'meta truncate' }, it.note)))))));
 }
 
-export function landing() {
+export const landing = () => buildLanding();
+/** The client's home: the same introduction, with the service catalogue under the hero. */
+export const clientLanding = (before) => buildLanding(before);
+
+function buildLanding(before) {
   const projects = publishedProjects();
   const devs = publicMembers();
   const featured = ['lumbung', 'tandur', 'posyandu'].map((id) => projects.find((p) => p.id === id)).filter(Boolean);
@@ -69,9 +74,10 @@ export function landing() {
         h('dl', { class: 'hero-stats' }, [[devs.length, 'stat.developers'], [projects.length, 'stat.projects'], [devs.filter((m) => m.availability === 'open').length, 'stat.open']]
           .map(([n, k]) => h('div', null, h('dt', null, t(k)), h('dd', null, num(n)))))),
       activityGraph(),
-      h('div', { class: 'hero-devs' }, h('ul', { 'aria-label': t('home.developers') }, devs.filter((m) => m.availability === 'open').slice(0, 8).map((m) => h('li', null,
-        h('a', { href: `#/developers/${m.id}` }, ui.avatar(m, 40), h('span', null, h('strong', { class: 'truncate' }, m.name), h('span', { class: 'meta truncate' }, tx(m.role))))))))),
+      h('div', { class: 'hero-devs' }, h('ul', { 'aria-label': t('home.developers') }, [false, true].flatMap((copy) => devs.filter((m) => m.availability === 'open').slice(0, 8).map((m) => h('li', copy ? { 'aria-hidden': 'true' } : null,
+        h('a', { href: `#/developers/${m.id}`, tabindex: copy ? '-1' : null }, ui.avatar(m, 40), h('span', null, h('strong', { class: 'truncate' }, m.name), h('span', { class: 'meta truncate' }, tx(m.role)))))))))),
     h('div', { class: 'wrap' },
+      before,
       section(t('home.featured'), h('ul', { class: 'gallery' }, featured.slice(0, 3).map((p) => h('li', null, projectTile(p)))), [t('home.allProjects'), '#/projects']),
       section(t('home.developers'), h('div', { class: 'split-2' },
         h('ul', { class: 'people-list' }, devs.filter((m) => m.availability === 'open').slice(0, 4).map((m) => h('li', null,
@@ -99,12 +105,13 @@ const enter = (id, next) => {
   signIn(id);
   ui.toast(t('toast.welcome', { name: member(id).name }));
   const allowed = next && (isClient() ? !/^\/(app|admin)/.test(next) : !next.startsWith('/client'));
-  navigate(allowed ? next : homePath());
+  const target = allowed ? next : homePath();
+  navigate(isVerified() ? target : `/verify?next=${encodeURIComponent(target)}`);
 };
 
 export function login(_, query) {
   const next = query.next?.startsWith('/') ? query.next : '';
-  const DEMO = ['arman-hardiansyah', 'rizki-mustofa', 'dewi'];
+  const DEMO = ['arman-hardiansyah', 'salman-alfarizi', 'dewi'];
   const others = db.members.filter((m) => !m.suspended && !DEMO.includes(m.id));
   const pick = ui.select(others.map((m) => [m.id, `${m.name} — ${t(`role.${m.appRole}`)}`]));
   const account = (id) => {

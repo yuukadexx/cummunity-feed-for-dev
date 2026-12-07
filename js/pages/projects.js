@@ -1,4 +1,7 @@
 // Public gallery, project detail, workspace management and editor.
+import { repeater } from './account.js';
+import { stars, noRating } from '../components/rating.js';
+import { featureList } from '../components/work.js';
 import { h, fill } from '../components/dom.js';
 import { icon } from '../components/icons.js';
 import * as ui from '../components/ui.js';
@@ -69,11 +72,14 @@ export function projectDetail({ id }) {
     h('div', { class: 'detail' },
       h('div', { class: 'detail-main' },
         h('section', { class: 'prose' }, h('h2', null, t('project.about')), h('p', { class: 'pre-line' }, tx(p.description))),
+        tx(p.purpose) && h('section', { class: 'prose' }, h('h2', null, t('work.purpose')), h('p', { class: 'pre-line' }, tx(p.purpose))),
+        p.features?.length > 0 && h('section', null, h('h2', null, t('work.features')), featureList(p.features)),
         tx(p.readme) && h('section', { class: 'prose readme' }, h('h2', null, 'README'), readme(tx(p.readme))),
         h('section', null, h('div', { class: 'section-head' }, h('h2', null, t('project.updates')), mine && ui.button(t('project.addUpdate'), { size: 'sm', iconName: 'plus', onClick: () => addUpdate(p) })),
           p.updates.length ? h('ol', { class: 'timeline' }, p.updates.map((u) => h('li', null, h('time', { class: 'meta', datetime: u.at }, date(u.at)), h('p', { class: 'pre-line' }, tx(u.text))))) : h('p', { class: 'sub' }, t('project.noUpdates')))),
       h('aside', { class: 'detail-aside' },
         h('dl', { class: 'facts' },
+          h('div', null, h('dt', null, t('rating.label')), h('dd', null, p.sampleRating ? stars(p.sampleRating, { sample: true }) : noRating())),
           h('div', null, h('dt', null, t('form.category')), h('dd', null, catLabel('project', p.category))),
           h('div', null, h('dt', null, t('project.status')), h('dd', null, catLabel('status', p.status))),
           h('div', null, h('dt', null, t('project.updated')), h('dd', null, date(p.updatedAt))),
@@ -126,6 +132,7 @@ export function editor({ id }) {
     summary: ui.input({ required: true, maxlength: 160, value: tx(p?.summary) }),
     description: ui.textarea({ required: true, rows: 5, maxlength: 3000, value: tx(p?.description) }),
     readme: ui.textarea({ rows: 8, maxlength: 6000, class: 'input mono', value: tx(p?.readme) }),
+    purpose: ui.textarea({ rows: 3, maxlength: 800, value: tx(p?.purpose) }),
     category: ui.select(catOptions('project'), { value: p?.category || 'web' }),
     status: ui.select(catOptions('status'), { value: p?.status || 'progress' }),
     stack: ui.input({ required: true, maxlength: 160, value: p?.stack.join(', ') || '' }),
@@ -133,6 +140,7 @@ export function editor({ id }) {
     demo: ui.input({ type: 'url', maxlength: 200, value: p?.demo || '' }),
     visibility: ui.select([['draft', t('project.draft')], ['published', t('project.published')]], { value: p?.visibility || 'draft' }),
   };
+  const features = repeater(p?.features || [], [['title', t('work.featureName')], ['desc', t('work.featureDesc')]], t('work.addFeature'), { title: '', desc: '' });
   const cover_ = ui.imageField(t('project.cover'), p?.cover, 1000);
   const people = h('fieldset', { class: 'checks' }, h('legend', null, t('project.contributors')),
     memberOptions().filter(([mid]) => mid !== me.id).map(([mid, name]) => ui.checkbox(name, { value: mid, checked: p?.contributors.includes(mid) || false })));
@@ -146,13 +154,14 @@ export function editor({ id }) {
       e.preventDefault();
       if (!ui.validate(form)) return;
       const target = p || { id: newId('pr'), ownerId: me.id, updates: [], createdAt: new Date().toISOString(), hidden: false };
-      for (const k of ['summary', 'description', 'readme']) { const v = f[k].value.trim(); if (v !== tx(target[k])) target[k] = v; else if (target[k] === undefined) target[k] = ''; }
-      Object.assign(target, { title: f.title.value.trim(), category: f.category.value, status: f.status.value, stack: splitList(f.stack.value), repo: f.repo.value.trim(), demo: f.demo.value.trim(), visibility: f.visibility.value, cover: cover_.value(), contributors: [...hiddenContributors, ...[...people.querySelectorAll('input:checked')].map((x) => x.value)], updatedAt: new Date().toISOString() });
+      for (const k of ['summary', 'description', 'readme', 'purpose']) { const v = f[k].value.trim(); if (v !== tx(target[k])) target[k] = v; else if (target[k] === undefined) target[k] = ''; }
+      Object.assign(target, { features: features.value(), title: f.title.value.trim(), category: f.category.value, status: f.status.value, stack: splitList(f.stack.value), repo: f.repo.value.trim(), demo: f.demo.value.trim(), visibility: f.visibility.value, cover: cover_.value(), contributors: [...hiddenContributors, ...[...people.querySelectorAll('input:checked')].map((x) => x.value)], updatedAt: new Date().toISOString() });
       if (!p) db.projects.unshift(target);
       save(); ui.toast(t(p ? 'toast.saved' : 'toast.created')); navigate(`/projects/${target.id}`);
     },
   },
-    group(t('project.basics'), ui.field(t('project.name'), f.title), ui.field(t('project.summary'), f.summary), ui.field(t('project.about'), f.description), h('div', { class: 'form-row' }, ui.field(t('form.category'), f.category), ui.field(t('project.status'), f.status))),
+    group(t('project.basics'), ui.field(t('project.name'), f.title), ui.field(t('project.summary'), f.summary), ui.field(t('project.about'), f.description), ui.field(t('work.purpose'), f.purpose, { optional: true, hint: t('work.purposeHint') }), h('div', { class: 'form-row' }, ui.field(t('form.category'), f.category), ui.field(t('project.status'), f.status))),
+    group(t('work.features'), h('p', { class: 'meta' }, t('work.featuresHint')), features),
     group(t('project.technical'), ui.field(t('project.stack'), f.stack, { hint: t('form.commaHint') }), h('div', { class: 'form-row' }, ui.field(t('project.repo'), f.repo, { optional: true }), ui.field(t('project.demo'), f.demo, { optional: true })), ui.field('README', f.readme, { optional: true, hint: t('project.readmeHint') })),
     group(t('project.presentation'), cover_, people, ui.field(t('project.visibility'), f.visibility, { hint: t('project.visibilityHint') })),
     h('div', { class: 'form-actions sticky-actions' }, ui.button(t('action.cancel'), { variant: 'ghost', href: '#/app/projects' }), ui.button(t(p ? 'action.save' : 'project.create'), { variant: 'primary', type: 'submit' })));

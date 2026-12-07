@@ -6,6 +6,8 @@ import { section, projectTile, discussionRow, eventRow, displayPerson, postForm 
 import { t, tx, num, ago, date } from '../i18n.js';
 import { db, currentUser, visible, publishedProjects, publicMembers, isStaff } from '../state.js';
 import { navigate } from '../router.js';
+import { actionCenter } from '../components/actions.js';
+import { developerTasks } from '../tasks.js';
 
 function activity() {
   const items = [
@@ -45,6 +47,7 @@ export function overview() {
       h('h1', null, t('overview.welcome', { name: me.name.split(' ')[0] })),
       h('p', { class: 'sub' }, t('overview.lead')))),
     h('div', { class: 'quick', role: 'group', 'aria-label': t('overview.quick') }, quick.map(([ic, key, run]) => ui.button(t(key), { iconName: ic, onClick: run }))),
+    actionCenter(developerTasks()),
     announcement && h('section', { class: 'announcement', 'aria-label': t('admin.announcements') }, icon('bell', 18),
       h('div', null, h('h2', null, tx(announcement.title)), h('p', { class: 'sub small' }, tx(announcement.body))), h('time', { class: 'meta' }, ago(announcement.at))),
     h('ul', { class: 'stat-strip' }, stats.map(([n, key, href]) => h('li', null, h('a', { href }, h('strong', null, num(n)), h('span', { class: 'meta' }, t(key)))))),

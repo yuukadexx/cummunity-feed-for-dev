@@ -1,3 +1,5 @@
+import { flag } from './flags.js';
+import { notificationBell } from './bell.js';
 import { h } from './dom.js';
 import { icon, logo } from './icons.js';
 import * as ui from './ui.js';
@@ -17,21 +19,22 @@ function switchLang(next) {
   else apply();
 }
 
-const langMenu = () => ui.dropdown(h('span', { class: 'menu-label' }, icon('globe', 17), h('span', null, getLang().toUpperCase())),
-  LANGS.map((l) => ({ label: LANG_NAMES[l], active: l === getLang(), onClick: () => switchLang(l) })), t('settings.language'));
+const langMenu = () => ui.dropdown(h('span', { class: 'menu-label' }, flag(getLang(), 'now'), h('span', null, getLang().toUpperCase())),
+  LANGS.map((l) => ({ label: LANG_NAMES[l], flag: flag(l, 'opt'), active: l === getLang(), onClick: () => switchLang(l) })), t('settings.language'));
 
-const themeIcons = { dark: 'moon', light: 'sun', system: 'monitor' };
-function themeMenu() {
-  const menu = ui.dropdown(h('span', { class: 'menu-label' }, icon(themeIcons[getTheme()], 17)),
-    ['light', 'dark', 'system'].map((m) => ({ label: t(`theme.${m}`), iconName: themeIcons[m], active: m === getTheme(), onClick: () => {
-      setTheme(m);
-      const next = themeMenu();
-      menu.replaceWith(next);
-      next.querySelector('button').focus();
-      const radio = document.querySelector(`.segmented input[value="${m}"]`);
-      if (radio) radio.checked = true;
-    } })), t('settings.appearance'));
-  return menu;
+/** One click flips between light and dark. "Follow system" stays available in Settings. */
+function themeToggle() {
+  const dark = () => document.documentElement.dataset.theme === 'dark';
+  const label = () => t(dark() ? 'theme.toLight' : 'theme.toDark');
+  const btn = ui.iconButton(dark() ? 'moon' : 'sun', label(), () => {
+    setTheme(dark() ? 'light' : 'dark');
+    btn.replaceChildren(icon(dark() ? 'moon' : 'sun'));
+    btn.setAttribute('aria-label', label());
+    btn.setAttribute('data-tip', label());
+    const radio = document.querySelector(`.segmented input[value="${getTheme()}"]`);
+    if (radio) radio.checked = true;
+  });
+  return btn;
 }
 
 const navLink = (path, current, children, extra = {}) => {
@@ -57,11 +60,12 @@ const logout = () => { signOut(); navigate('/'); ui.toast(t('toast.loggedOut'));
 
 export function publicShell(content, path) {
   const me = currentUser();
-  const items = [['/', 'nav.home'], ['/projects', 'nav.projects'], ['/developers', 'nav.developers'], ['/services', 'nav.services'], ['/about', 'nav.about']];
+  const items = [[isClient() ? '/client' : '/', 'nav.home'], ['/projects', 'nav.projects'], ['/developers', 'nav.developers'], ['/services', 'nav.services'], ['/about', 'nav.about']];
   const links = () => items.map(([p, k]) => navLink(p, path, t(k)));
   const accountMenu = () => {
     const wrap = ui.dropdown(ui.avatar(me, 32), [
-      { label: t('client.myRequests'), iconName: 'mail', onClick: () => navigate('/client') },
+      { label: t('client.myRequests'), iconName: 'mail', onClick: () => navigate('/client/requests') },
+      { label: t('nav.chats'), iconName: 'archive', onClick: () => navigate('/client/chats') },
       { label: t('nav.settings'), iconName: 'settings', onClick: () => navigate('/client/settings') },
       { label: t('action.logout'), iconName: 'logout', onClick: logout },
     ], t('a11y.account'));
@@ -71,13 +75,13 @@ export function publicShell(content, path) {
   const auth = () => (!me
     ? [ui.button(t('nav.login'), { variant: 'ghost', size: 'sm', href: '#/login' }), ui.button(t('nav.register'), { variant: 'primary', size: 'sm', href: '#/register' })]
     : isClient()
-      ? [ui.button(t('client.myRequests'), { variant: 'primary', size: 'sm', href: '#/client' })]
+      ? [ui.button(t('client.myRequests'), { variant: 'primary', size: 'sm', href: '#/client/requests' })]
       : [ui.button(t('nav.workspace'), { variant: 'primary', size: 'sm', href: '#/app' })]);
   return [
     skip(),
     h('header', { class: 'site-header' }, h('div', { class: 'wrap site-header-in' },
       brand(), h('nav', { class: 'site-nav', 'aria-label': t('a11y.mainNav') }, links()),
-      h('div', { class: 'header-tools' }, langMenu(), themeMenu(), h('div', { class: 'header-auth' }, auth()), isClient() && accountMenu(),
+      h('div', { class: 'header-tools' }, langMenu(), themeToggle(), h('div', { class: 'header-auth' }, auth()), me && notificationBell(), isClient() && accountMenu(),
         drawer(t('a11y.menu'), () => h('nav', { class: 'drawer-nav' }, links(), h('div', { class: 'drawer-auth' }, auth())))))),
     h('main', { id: 'main', class: 'site-main', tabindex: '-1' }, content),
     h('footer', { class: 'site-footer' }, h('div', { class: 'wrap footer-in' },
@@ -88,9 +92,9 @@ export function publicShell(content, path) {
   ];
 }
 
-const APP_NAV = [['/app', 'nav.overview', 'home'], ['/app/community', 'nav.community', 'feed'], ['/app/discussions', 'nav.discussions', 'chat'], ['/app/projects', 'nav.myProjects', 'folder'], ['/app/collaboration', 'nav.collaboration', 'link'], ['/app/members', 'nav.members', 'users'], ['/app/events', 'nav.events', 'calendar'], ['/app/inquiries', 'nav.inquiries', 'mail'], ['/app/notifications', 'nav.notifications', 'bell']];
+const APP_NAV = [['/app', 'nav.overview', 'home'], ['/app/community', 'nav.community', 'feed'], ['/app/discussions', 'nav.discussions', 'chat'], ['/app/projects', 'nav.myProjects', 'folder'], ['/app/collaboration', 'nav.collaboration', 'link'], ['/app/members', 'nav.members', 'users'], ['/app/events', 'nav.events', 'calendar'], ['/app/inquiries', 'nav.inquiries', 'mail'], ['/app/chats', 'nav.chats', 'archive'], ['/app/wallet', 'nav.wallet', 'wallet'], ['/app/notifications', 'nav.notifications', 'bell']];
 const ACCOUNT_NAV = [['/app/profile', 'nav.profile', 'user'], ['/app/settings', 'nav.settings', 'settings']];
-const ADMIN_NAV = [['/admin', 'admin.overview', 'home'], ['/admin/members', 'admin.members', 'users'], ['/admin/requests', 'admin.requests', 'mail'], ['/admin/content', 'admin.content', 'feed'], ['/admin/reports', 'admin.reports', 'flag'], ['/admin/announcements', 'admin.announcements', 'bell'], ['/admin/events', 'admin.events', 'calendar'], ['/admin/activity', 'admin.activity', 'shield']];
+const ADMIN_NAV = [['/admin', 'admin.overview', 'home'], ['/admin/members', 'admin.members', 'users'], ['/admin/requests', 'admin.requests', 'mail'], ['/admin/withdrawals', 'admin.withdrawals', 'wallet'], ['/admin/content', 'admin.content', 'feed'], ['/admin/reports', 'admin.reports', 'flag'], ['/admin/announcements', 'admin.announcements', 'bell'], ['/admin/events', 'admin.events', 'calendar'], ['/admin/activity', 'admin.activity', 'shield']];
 
 function userMenu(me) {
   const wrap = ui.dropdown(ui.avatar(me, 32), [
@@ -105,7 +109,7 @@ function userMenu(me) {
 export function appShell(content, path, area) {
   const me = currentUser();
   const unread = myNotifications().filter((n) => !n.read).length;
-  const link = ([p, key, ic]) => navLink(p, path, [icon(ic, 17), h('span', null, t(key)), p === '/app/notifications' && unread > 0 && h('span', { class: 'count' }, num(unread))], { class: 'side-link' });
+  const link = ([p, key, ic]) => navLink(p, path, [icon(ic, 17), h('span', null, t(key)), p === '/app/notifications' && h('span', { class: 'count', 'data-bell-count': '', hidden: !unread }, num(unread))], { class: 'side-link' });
   const nav = () => h('nav', { class: 'side-nav', 'aria-label': t('a11y.mainNav') },
     area === 'admin'
       ? [ADMIN_NAV.map(link), h('hr'), link(['/app', 'nav.backToWorkspace', 'left'])]
@@ -120,8 +124,8 @@ export function appShell(content, path, area) {
           drawer(t('a11y.menu'), nav), h('span', { class: 'topbar-brand' }, brand('#/app')),
           h('form', { class: 'topbar-search', role: 'search', onsubmit: (e) => { e.preventDefault(); navigate(`/projects?q=${encodeURIComponent(e.target.q.value.trim())}`); } },
             h('div', { class: 'search' }, icon('search', 16), ui.input({ type: 'search', name: 'q', placeholder: t('projects.search'), 'aria-label': t('projects.search') }))),
-          h('div', { class: 'header-tools' }, langMenu(), themeMenu(),
-            h('a', { class: 'icon-btn bell', href: '#/app/notifications', 'aria-label': `${t('nav.notifications')} (${num(unread)})`, 'data-tip': t('nav.notifications') }, icon('bell'), unread > 0 && h('span', { class: 'dot' })),
+          h('div', { class: 'header-tools' }, langMenu(), themeToggle(),
+            notificationBell(),
             userMenu(me))),
         h('main', { id: 'main', class: 'app-main', tabindex: '-1' }, content))),
   ];

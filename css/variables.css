@@ -39,7 +39,7 @@
   --accent-soft: rgba(15, 118, 110, .09);
   --accent-fill: var(--accent);
   --success: #1E7F55; --warning: #A87520; --danger: #CC444F;
-  --success-text: #1B6E4A; --warning-text: #764C05; --danger-text: #B4323D;
+  --success-text: #165C3E; --warning-text: #764C05; --danger-text: #B4323D;
   --shadow: 0 10px 28px rgba(18, 25, 23, .12);
   --lane-2: #3B5BDB; --lane-3: #A87520;
 }

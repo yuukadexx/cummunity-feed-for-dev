@@ -34,6 +34,9 @@ const P = {
   more: 'M5 12h.01M12 12h.01M19 12h.01',
   left: 'M15 5l-7 7 7 7',
   right: 'M9 5l7 7-7 7',
+  wallet: 'M3 7a2 2 0 0 1 2-2h13v4M3 7v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2zM16.500 14h.01',
+  clip: 'M20 11.5 12 19.5a5 5 0 0 1-7-7L13.500 4a3.300 3.300 0 0 1 4.700 4.700l-8.400 8.400a1.600 1.600 0 0 1-2.300-2.300L15 7.300',
+  archive: 'M4 4h16v4H4zM5 8v12h14V8M10 12h4',
   flag: 'M5 21V4h11l-1.500 4L16 12H5',
   logout: 'M10 4H4v16h6M15 8l4 4-4 4M19 12H9',
   image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
@@ -41,7 +44,8 @@ const P = {
 
 export const icon = (name, size = 18) => s('svg', { viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', 'stroke-width': name === 'more' ? 2.8 : 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: 'icon' }, s('path', { d: P[name] || P.code }));
 
-export const logo = (size = 28) => s('svg', { viewBox: '0 0 32 32', width: size, height: size, 'aria-hidden': 'true' },
+export const logo = (size = 28) => s('svg', { viewBox: '0 0 32 32', width: size, height: size, 'aria-hidden': 'true', class: 'logo' },
   s('rect', { width: 32, height: 32, rx: 8, fill: 'var(--accent)' }),
-  s('path', { d: 'M11 9v14M11 20c0-6 10-4 10-10', fill: 'none', stroke: 'var(--on-accent)', 'stroke-width': 2.4, 'stroke-linecap': 'round' }),
-  [[11, 9], [11, 23], [21, 10]].map(([cx, cy]) => s('circle', { cx, cy, r: 3, fill: 'var(--on-accent)' })));
+  s('path', { d: 'M21.200 9.700A8.500 8.500 0 1 0 21.200 22.300', fill: 'none', stroke: 'var(--on-accent)', 'stroke-width': 2.600, 'stroke-linecap': 'round' }),
+  s('path', { d: 'M21.700 9.700 16 16l5.700 6.300', fill: 'none', stroke: 'var(--on-accent)', 'stroke-width': 1.800, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+  [[21.700, 9.700, 3.200], [21.700, 22.300, 3.200], [16, 16, 2.400]].map(([cx, cy, r]) => s('circle', { cx, cy, r, fill: 'var(--on-accent)' })));

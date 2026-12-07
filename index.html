@@ -6,6 +6,13 @@
   <title>CFD — Community Feed for Developers</title>
   <meta name="description" content="Connect. Share. Build Together.">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2DD4BF">
+  <meta property="og:title" content="CFD — Community Feed for Developers">
+  <meta property="og:description" content="Connect. Share. Build Together.">
+  <meta property="og:image" content="assets/icons/icon-512.png">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/reset.css">
   <link rel="stylesheet" href="css/typography.css">
@@ -18,6 +25,16 @@
   <div id="app"></div>
   <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
   <noscript>CFD membutuhkan JavaScript. / CFD requires JavaScript.</noscript>
+  <script>
+    // Browsers block ES modules on file://, which would leave a blank page. Explain instead.
+    if (location.protocol === 'file:') {
+      document.getElementById('app').innerHTML =
+        '<div style="max-width:520px;margin:15vh auto;padding:24px;font:16px/1.6 system-ui,sans-serif;color:#8b9693">' +
+        '<h1 style="font-size:22px">CFD tidak bisa dibuka langsung dari index.html</h1>' +
+        '<p>Atau buka versi satu file: <a style="color:#2dd4bf" href="standalone.html">standalone.html</a>.</p>' +
+        '<p>Cara utama: jalankan server lokal di folder ini: <code>python -m http.server 8080</code>, lalu buka http://localhost:8080</p></div>';
+    }
+  </script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

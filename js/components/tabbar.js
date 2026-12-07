@@ -39,19 +39,19 @@ function menuItems() {
   if (currentStaff()) {
     return [
       ['/app/projects', 'nav.myProjects', 'folder'], ['/app/collaboration', 'nav.collaboration', 'link'], ['/app/members', 'nav.members', 'users'],
-      ['/app/events', 'nav.events', 'calendar'], ['/app/inquiries', 'nav.inquiries', 'mail'], ['/app/notifications', 'nav.notifications', 'bell'],
+      ['/app/events', 'nav.events', 'calendar'], ['/app/inquiries', 'nav.inquiries', 'mail'], ['/app/chats', 'nav.chats', 'archive'], ['/app/wallet', 'nav.wallet', 'wallet'], ['/app/notifications', 'nav.notifications', 'bell'],
       ['/app/profile', 'nav.profile', 'user'], ['/app/settings', 'nav.settings', 'settings'], isAdmin() && ['/admin', 'nav.admin', 'shield'],
       ['/projects', 'nav.publicSite', 'external'], ['/developers', 'nav.developers', 'search'], ['/services', 'nav.services', 'code'],
     ].filter(Boolean);
   }
-  if (isClient()) return [...shared, ['/client/settings', 'nav.settings', 'settings']];
+  if (isClient()) return [...shared, ['/client/chats', 'nav.chats', 'archive'], ['/client/settings', 'nav.settings', 'settings']];
   return [...shared, ['/', 'nav.home', 'home']];
 }
 
 function menuSheet(path) {
   const unread = currentStaff() ? myNotifications().filter((n) => !n.read).length : 0;
   // Admin pages are listed in full so they stay reachable without a sidebar.
-  const admin = path.startsWith('/admin') ? [['/admin', 'admin.overview', 'home'], ['/admin/members', 'admin.members', 'users'], ['/admin/requests', 'admin.requests', 'mail'], ['/admin/content', 'admin.content', 'feed'], ['/admin/reports', 'admin.reports', 'flag'], ['/admin/announcements', 'admin.announcements', 'bell'], ['/admin/events', 'admin.events', 'calendar'], ['/admin/activity', 'admin.activity', 'shield']] : null;
+  const admin = path.startsWith('/admin') ? [['/admin', 'admin.overview', 'home'], ['/admin/members', 'admin.members', 'users'], ['/admin/requests', 'admin.requests', 'mail'], ['/admin/withdrawals', 'admin.withdrawals', 'wallet'], ['/admin/content', 'admin.content', 'feed'], ['/admin/reports', 'admin.reports', 'flag'], ['/admin/announcements', 'admin.announcements', 'bell'], ['/admin/events', 'admin.events', 'calendar'], ['/admin/activity', 'admin.activity', 'shield']] : null;
   const grid = (items) => h('nav', { class: 'sheet-grid', 'aria-label': t('a11y.mainNav') }, items.map(([target, key, ic]) =>
     h('a', { href: `#${target}`, 'aria-current': path === target ? 'page' : null }, icon(ic, 20), h('span', null, t(key)),
       target === '/app/notifications' && unread > 0 && h('b', { class: 'count' }, num(unread)))));
@@ -70,7 +70,7 @@ export function updateTabbar(path) {
   const [left, right, create] = currentStaff()
     ? [[['/app', 'nav.home', 'home'], ['/app/community', 'nav.community', 'feed']], [['/app/discussions', 'nav.discussions', 'chat']], ['fab.createShort', createSheet]]
     : isClient()
-      ? [[['/', 'nav.home', 'home'], ['/developers', 'nav.developers', 'search']], [['/client', 'nav.inquiries', 'mail']], ['request.short', () => navigate('/client/new')]]
+      ? [[['/client', 'nav.home', 'home'], ['/developers', 'nav.developers', 'search']], [['/client/requests', 'nav.inquiries', 'mail']], ['request.short', () => navigate('/client/new')]]
       : [[['/', 'nav.home', 'home'], ['/projects', 'nav.projects', 'folder']], [['/developers', 'nav.developers', 'search']], ['request.short', () => navigate(`/register?next=${encodeURIComponent('/client/new?team=1')}`)]];
   const elsewhere = ![...left, ...right].some(([target]) => isActive(path, target));
   bar.setAttribute('aria-label', t('a11y.mainNav'));

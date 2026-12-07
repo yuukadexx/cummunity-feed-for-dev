@@ -4,7 +4,7 @@ import { icon } from '../components/icons.js';
 import * as ui from '../components/ui.js';
 import { pageHead, backLink, byline, discussionRow, catLabel, catOptions, splitList, matches, reportDialog, displayPerson, commentForm, replyThread } from '../components/domain.js';
 import { t, tx, num } from '../i18n.js';
-import { db, save, byId, currentUser, visible, newId, notify, toggle, removeItem } from '../state.js';
+import { db, save, byId, currentUser, visible, newId, notify, unnotify, toggle, removeItem } from '../state.js';
 import { navigate, setUrl } from '../router.js';
 
 const filters = { q: '', category: '', status: '', sort: 'latest' };
@@ -56,7 +56,7 @@ function voteButton(entry, onVote) {
     const on = toggle(entry.votes, me.id);
     btn.setAttribute('aria-pressed', String(on));
     count.textContent = num(entry.votes.length);
-    if (on) onVote?.();
+    onVote?.(on);
   });
   return btn;
 }
@@ -89,7 +89,7 @@ export function discussionDetail({ id }) {
         h('p', { class: 'prose pre-line' }, tx(d.body)),
         d.tags.length > 0 && ui.tags(d.tags),
         h('div', { class: 'post-actions' },
-          voteButton(d, () => notify(d.authorId, 'community', 'notif.like', link)),
+          voteButton(d, (on) => (on ? notify(d.authorId, 'community', 'notif.like', link) : unnotify(d.authorId, 'notif.like', link))),
           ui.iconButton('share', t('action.share'), () => ui.copyLink(link)),
           h('span', { class: 'spacer' }),
           mine && ui.button(t(d.solved ? 'discussion.reopen' : 'discussion.markSolved'), { size: 'sm', onClick: () => { d.solved = !d.solved; if (!d.solved) d.acceptedId = null; save(); draw(); } }),

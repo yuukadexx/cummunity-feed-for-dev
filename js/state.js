@@ -1,68 +1,61 @@
 // Single in-memory store, persisted to localStorage. This is a frontend demo: nothing here is a security boundary.
+import { clearBlobs } from './filestore.js';
 import { read, write, remove } from './storage.js';
-import { createSeed, MEMBER_ID_MIGRATIONS } from './data/seed.js';
+import { createSeed } from './data/seed.js';
+import { migrate, VERSION } from './data/migrate.js';
 
-const LISTS = ['members', 'projects', 'posts', 'discussions', 'events', 'services', 'collabs', 'notifications', 'inquiries', 'reports', 'announcements', 'log'];
-const MEMBER_ID_FIELDS = new Set(['id', 'ownerId', 'memberId', 'actorId', 'authorId', 'userId', 'fromId', 'targetId', 'reporterId']);
-const MEMBER_ID_LIST_FIELDS = new Set(['following', 'contributors', 'likes', 'bookmarks', 'votes', 'participants']);
+const LISTS = ['members', 'projects', 'posts', 'discussions', 'events', 'services', 'collabs', 'notifications', 'inquiries', 'reports', 'announcements', 'log', 'withdrawals'];
 
 /** Stored data is untrusted: check the shape before using it. */
 function isValid(d) {
-  if (!d || d.version !== 2) return false;
+  if (!d || d.version !== VERSION) return false;
   if (!LISTS.every((k) => Array.isArray(d[k]) && d[k].every((x) => x && typeof x.id === 'string'))) return false;
   const arr = Array.isArray;
   return d.members.every((m) => typeof m.name === 'string' && arr(m.skills) && arr(m.following) && arr(m.experience) && arr(m.portfolio) && m.contacts && m.publish)
     && d.projects.every((p) => arr(p.stack) && arr(p.contributors) && arr(p.updates))
     && d.posts.every((p) => arr(p.tags) && arr(p.likes) && arr(p.bookmarks) && arr(p.comments))
     && d.discussions.every((x) => arr(x.tags) && arr(x.votes) && arr(x.replies))
-    && d.inquiries.every((i) => arr(i.messages))
+    && d.inquiries.every((i) => arr(i.messages) && (!i.order || (arr(i.order.chat) && arr(i.order.history))))
     && d.events.every((e) => arr(e.participants))
     && d.services.every((x) => arr(x.stack) && arr(x.packages) && arr(x.projectIds))
     && d.collabs.every((c) => arr(c.skills) && arr(c.requests));
 }
 
-function remapStoredIds(value, field = '') {
-  let changed = false;
-  const visit = (item, key = '') => {
-    if (typeof item === 'string') {
-      const replacement = (key === 'session' || MEMBER_ID_FIELDS.has(key)) && MEMBER_ID_MIGRATIONS[item];
-      if (replacement) changed = true;
-      return replacement || item;
-    }
-    if (Array.isArray(item)) return item.map((entry) => visit(entry, MEMBER_ID_LIST_FIELDS.has(key) ? 'id' : ''));
-    if (item && typeof item === 'object') {
-      return Object.fromEntries(Object.entries(item).map(([childKey, entry]) => {
-        const replacement = key === 'prefs' && MEMBER_ID_MIGRATIONS[childKey];
-        if (replacement) changed = true;
-        return [replacement || childKey, visit(entry, replacement ? '' : childKey)];
-      }));
-    }
-    return item;
-  };
-  return { value: visit(value, field), changed };
-}
+const freshData = () => migrate(createSeed()).data;
 
-const stored = read('data');
-const migrated = remapStoredIds(stored, 'data');
-const storedIsValid = isValid(migrated.value);
-export let db = storedIsValid ? migrated.value : createSeed();
-if (stored && !storedIsValid) remove('data');
-else if (stored && migrated.changed) write('data', db);
-
-for (const key of ['session', 'prefs']) {
-  const saved = read(key);
-  const updated = remapStoredIds(saved, key);
-  if (updated.changed) write(key, updated.value);
+/** Upgrade what is stored. Unreadable data is set aside as a backup, never silently discarded. */
+function load() {
+  const stored = read('data');
+  if (!stored) return freshData();
+  let result = null;
+  try { result = migrate(JSON.parse(JSON.stringify(stored))); } catch { /* damaged */ }
+  if (!result || !isValid(result.data)) { write('data.backup', stored); return freshData(); }
+  if (result.changed) {
+    write('data.backup', stored);
+    // Keep the signed-in user and their preferences on renamed accounts.
+    const prefsAll = read('prefs') || {};
+    for (const [from, to] of result.renamed) {
+      if (read('session') === from) write('session', to);
+      if (prefsAll[from]) { prefsAll[to] = prefsAll[from]; delete prefsAll[from]; }
+    }
+    if (result.renamed.length) write('prefs', prefsAll);
+    write('data', result.data);
+  }
+  return result.data;
 }
+export let db = load();
 
 let warned = false;
 let onSaveError = () => {};
 export const setSaveErrorHandler = (fn) => { onSaveError = fn; };
 export function save() {
-  if (!write('data', db) && !warned) { warned = true; onSaveError(); }
+  const ok = write('data', db);
+  if (!ok && !warned) { warned = true; onSaveError(); }
+  globalThis.dispatchEvent?.(new Event('cfd:saved'));
+  return ok;
 }
 
-export function resetData() { remove('data'); remove('session'); remove('prefs'); db = createSeed(); }
+export function resetData() { clearBlobs(); remove('data'); remove('session'); remove('prefs'); db = freshData(); }
 
 export const newId = (p) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 export const byId = (list, id) => db[list].find((x) => x.id === id);
@@ -130,9 +123,23 @@ export function removeItem(list, id) {
   save();
 }
 
+/** Actions that can be switched on and off (follow, like, register). One notice per person and target, however often it is toggled. */
+const ONCE = new Set(['notif.follow', 'notif.like', 'notif.register']);
+const same = (n, userId, actorId, key, link) => n.userId === userId && n.actorId === actorId && n.key === key && n.link === link;
+
+/** Switching it off again takes back a notice nobody has read yet. */
+export function unnotify(userId, key, link) {
+  const me = currentUser();
+  if (!me) return;
+  const before = db.notifications.length;
+  db.notifications = db.notifications.filter((n) => !(same(n, userId, me.id, key, link) && !n.read));
+  if (db.notifications.length !== before) save();
+}
+
 export function notify(userId, type, key, link) {
   const me = currentUser();
   if (!me || userId === me.id) return;
+  if (ONCE.has(key) && db.notifications.some((n) => same(n, userId, me.id, key, link))) return;
   db.notifications.unshift({ id: newId('n'), userId, type, actorId: me.id, key, link, at: new Date().toISOString(), read: false });
   save();
 }

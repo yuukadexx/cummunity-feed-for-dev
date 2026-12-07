@@ -1,4 +1,6 @@
 // My profile editor and settings.
+import { followStats } from '../components/follow.js';
+import { isVerified } from '../verify.js';
 import { h, fill } from '../components/dom.js';
 import * as ui from '../components/ui.js';
 import { pageHead, catOptions, splitList } from '../components/domain.js';
@@ -10,7 +12,7 @@ import { navigate, rerender } from '../router.js';
 const group = (title, ...kids) => h('section', { class: 'form-section' }, h('h2', null, title), h('div', { class: 'form' }, kids));
 
 /** Add/remove rows for experience and portfolio. columns: [key, label, props] */
-function repeater(items, columns, addLabel, blank) {
+export function repeater(items, columns, addLabel, blank) {
   const rows = items.map((x) => ({ source: x }));
   const list = h('div', { class: 'repeater' });
   function build(row) {
@@ -104,7 +106,7 @@ export function myProfile() {
     group(t('profile.visibility'), ui.field(t('profile.visibility'), f.visibility, { hint: t('profile.visibilityHint') })),
     h('div', { class: 'form-actions sticky-actions' }, ui.button(t('action.save'), { variant: 'primary', type: 'submit' })));
 
-  return h('div', { class: 'page narrow' }, pageHead(t('nav.profile'), t('profile.editLead'), ui.button(t('profile.viewPublic'), { iconName: 'external', href: `#/developers/${me.id}` })), photoEditor(me, { cover: true }), form);
+  return h('div', { class: 'page narrow' }, pageHead(t('nav.profile'), t('profile.editLead'), ui.button(t('profile.viewPublic'), { iconName: 'external', href: `#/developers/${me.id}` })), followStats(me), photoEditor(me, { cover: true }), form);
 }
 
 function radios(name, options, current, onPick) {
@@ -134,8 +136,8 @@ export function settings() {
   return h('div', { class: 'page narrow' },
     pageHead(t('nav.settings'), t('settings.lead')),
     block(t('settings.account'), t('settings.accountDesc'),
-      h('dl', { class: 'facts facts-inline' }, h('div', null, h('dt', null, t('contact.name')), h('dd', null, me.name)), h('div', null, h('dt', null, 'Email'), h('dd', null, me.contacts.email || '—'))),
-      h('div', { class: 'row-actions' }, ui.button(t('profile.edit'), { href: '#/app/profile' }), ui.button(t('action.logout'), { iconName: 'logout', onClick: () => { signOut(); navigate('/'); ui.toast(t('toast.loggedOut')); } }))),
+      h('dl', { class: 'facts facts-inline' }, h('div', null, h('dt', null, t('contact.name')), h('dd', null, me.name)), h('div', null, h('dt', null, 'Email'), h('dd', null, me.contacts.email || '—', ' ', ui.badge(t(isVerified(me) ? 'verify.verified' : 'verify.unverified'), isVerified(me) ? 'success' : 'warning')))),
+      h('div', { class: 'row-actions' }, ui.button(t('profile.edit'), { href: '#/app/profile' }), ui.button(t('verify.changeEmail'), { href: '#/verify' }), ui.button(t('action.logout'), { iconName: 'logout', onClick: () => { signOut(); navigate('/'); ui.toast(t('toast.loggedOut')); } }))),
     block(themeName, t('settings.appearanceDesc'), radios(themeName, ['dark', 'light', 'system'].map((m) => [m, t(`theme.${m}`)]), getTheme(), (v) => { setTheme(v); redraw(themeName, v); }), h('p', { class: 'meta' }, t('settings.accent')), accentPicker()),
     block(langName, t('settings.languageDesc'), radios(langName, LANGS.map((l) => [l, LANG_NAMES[l]]), getLang(), (v) => { setLang(v); redraw(t('settings.language'), v); })),
     block(t('nav.notifications'), t('settings.notifDesc'), ['community', 'discussions', 'projects', 'events'].map((k) => switchRow(t(`settings.notif.${k}`), p[k], (on) => setPref(k, on)))),

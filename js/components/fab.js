@@ -5,6 +5,7 @@ import { postForm } from './domain.js';
 import { t } from '../i18n.js';
 import { currentUser, isAdmin, isClient } from '../state.js';
 import { navigate, rerender, match } from '../router.js';
+import { isVerified } from '../verify.js';
 
 const top = h('button', { type: 'button', class: 'fab-btn', hidden: true, onclick: () => {
   window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -21,6 +22,7 @@ function open(on) {
 const newPost = () => postForm(null, () => (match().path === '/app/community' ? rerender() : navigate('/app/community')));
 
 export function actions() {
+  if (!isVerified()) return [['mail', 'verify.title', () => navigate('/verify')]];
   if (isClient()) return [['mail', 'request.cta', () => navigate('/client/new')]];
   return [
     ['feed', 'post.create', newPost],

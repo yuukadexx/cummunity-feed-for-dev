@@ -4,7 +4,7 @@ import { icon } from './icons.js';
 import { cover } from './cover.js';
 import * as ui from './ui.js';
 import { t, tx, ago, num, date } from '../i18n.js';
-import { db, save, member, currentUser, currentStaff, isClient, canSeeProfile, canSeeProject, publicMembers, isPublicProfile, newId, notify, toggle } from '../state.js';
+import { db, save, member, currentUser, currentStaff, isClient, canSeeProfile, canSeeProject, publicMembers, isPublicProfile, newId, notify, unnotify, toggle } from '../state.js';
 import { navigate } from '../router.js';
 
 export const CATS = {
@@ -28,6 +28,11 @@ export const displayPerson = (id) => {
   const m = member(id);
   if (!m) return { name: t('person.removed') };
   return canSeeProfile(m) ? m : { name: t('person.private') };
+};
+/** Who a notice is from. Order notices name the other party; clients have no public profile. */
+export const noticePerson = (n) => {
+  const m = member(n.actorId);
+  return m && (m.appRole === 'client' || /order|nego|pay|chat|request|inquiry|project\.done|remind/.test(n.key)) ? m : displayPerson(n.actorId);
 };
 export function personLink(id, className = 'person-link') {
   const m = member(id);
@@ -221,7 +226,7 @@ export function postItem(post, { full = false, onChange, onTag } = {}) {
     post.image && h('img', { class: 'post-image', src: post.image, alt: t('post.imageAlt', { name: displayPerson(post.authorId).name }), loading: 'lazy' }),
     post.tags.length > 0 && ui.tags(post.tags, 6, onTag),
     h('div', { class: 'post-actions' },
-      toggleBtn('heart', 'likes', t('action.like'), null, (on) => on && notify(post.authorId, 'community', 'notif.like', `/app/community/${post.id}`)),
+      toggleBtn('heart', 'likes', t('action.like'), null, (on) => (on ? notify(post.authorId, 'community', 'notif.like', `/app/community/${post.id}`) : unnotify(post.authorId, 'notif.like', `/app/community/${post.id}`))),
       h('button', { type: 'button', class: 'action', 'aria-label': t('post.comments'), 'data-tip': t('post.comments'), onclick: () => { if (!full) { comments.hidden = !comments.hidden; if (!comments.hidden) comments.querySelector('input').focus(); } else comments.querySelector('input').focus(); } }, icon('comment', 17), commentCount),
       !full && h('a', { class: 'meta link-quiet', href: `#/app/community/${post.id}` }, t('post.open')),
       h('span', { class: 'spacer' }),

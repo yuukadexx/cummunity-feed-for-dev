@@ -2,6 +2,8 @@
 import { h, fill } from '../components/dom.js';
 import * as ui from '../components/ui.js';
 import { pageHead, section, personLink, displayPerson, catLabel, matches } from '../components/domain.js';
+import { actionCenter } from '../components/actions.js';
+import { adminTasks } from '../tasks.js';
 import { eventForm, isPast } from './events.js';
 import { catOptions } from '../components/domain.js';
 import { ROLES } from '../data/seed.js';
@@ -49,6 +51,7 @@ export function adminOverview() {
   const content = [[visible('posts').length, 'admin.posts'], [visible('discussions').length, 'nav.discussions'], [publishedProjects().length, 'nav.projects'], [db.members.filter((m) => m.suspended).length, 'admin.suspended']];
   return h('div', { class: 'page' }, head('admin.overview'),
     h('p', { class: 'notice' }, t('admin.demoNote')),
+    actionCenter(adminTasks()),
     h('ul', { class: 'stat-strip' }, stats.map(([n, key, href]) => h('li', null, h('a', { href }, h('strong', null, num(n)), h('span', { class: 'meta' }, t(key)))))),
     h('div', { class: 'columns' },
       h('div', { class: 'column-main' }, section(t('admin.activity'), logList(db.log.slice(0, 6)), [t('action.viewAll'), '#/admin/activity'])),
